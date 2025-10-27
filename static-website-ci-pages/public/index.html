@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>CI/CD Starter • Simple Demo</title>
+  <meta name="description" content="A simple one-page site explaining CI/CD with a tiny pipeline demo." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Ccircle cx='64' cy='64' r='60' fill='%23006FF0'/%3E%3Cpath d='M30 64h68' stroke='%23fff' stroke-width='12' stroke-linecap='round'/%3E%3Ccircle cx='30' cy='64' r='10' fill='%23fff'/%3E%3Ccircle cx='64' cy='64' r='10' fill='%23fff'/%3E%3Ccircle cx='98' cy='64' r='10' fill='%23fff'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #0b1221;
+      --card: #121a2e;
+      --muted: #9fb0d1;
+      --text: #eaf1ff;
+      --accent: #4c9aff;
+      --good: #2ecc71;
+      --warn: #f39c12;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; background: var(--bg); color: var(--text); font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans", "Liberation Sans", sans-serif; }
+    a { color: var(--accent); text-decoration: none; }
+    .container { max-width: 1000px; margin: 0 auto; padding: 32px 20px 80px; }
+    header { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 24px; }
+    .logo { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: .2px; }
+    .logo-badge { width: 32px; height: 32px; border-radius: 8px; background: linear-gradient(135deg,#4c9aff,#7bc6ff); display: grid; place-items: center; font-size: 18px; color: #0b1221; }
+    .badges { display: flex; gap: 8px; flex-wrap: wrap; }
+    .badge { font-size: 12px; padding: 6px 10px; border-radius: 999px; background: #0f1830; border: 1px solid #213056; color: var(--muted); }
+    .hero { background: linear-gradient(180deg, rgba(76,154,255,0.12), transparent); border: 1px solid #1e2a4a; border-radius: 16px; padding: 28px; display: grid; gap: 14px; }
+    h1 { margin: 0; font-size: clamp(26px, 4.5vw, 40px); line-height: 1.1; }
+    p.lead { margin: 0; color: var(--muted); font-size: 16px; }
+    .cta { display: flex; gap: 10px; margin-top: 8px; flex-wrap: wrap; }
+    .btn { padding: 10px 14px; border-radius: 10px; border: 1px solid #234071; background: #152449; color: #eaf1ff; font-weight: 600; }
+    .btn.primary { background: #2a64ff; border-color: #2a64ff; }
+    section { margin-top: 28px; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
+    .card { background: var(--card); border: 1px solid #1c2948; border-radius: 14px; padding: 16px; }
+    .card h3 { margin: 0 0 8px; font-size: 18px; }
+    .card p { margin: 0; color: var(--muted); font-size: 14px; }
+
+    /* Pipeline */
+    .pipeline { margin-top: 16px; background: #0f1730; border: 1px solid #1e2a4a; border-radius: 16px; padding: 16px; }
+    .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .step { position: relative; padding: 14px; background: #121a34; border: 1px solid #22325a; border-radius: 12px; text-align: center; }
+    .step .title { font-weight: 700; margin-bottom: 4px; }
+    .step .desc { color: var(--muted); font-size: 12px; }
+    .step::after { content: "→"; position: absolute; right: -14px; top: 50%; transform: translateY(-50%); color: #325aa1; font-weight: 700; }
+    .step:last-child::after { content: ""; }
+    @media (max-width: 820px) {
+      .steps { grid-template-columns: 1fr; }
+      .step::after { display: none; }
+    }
+
+    /* Code block */
+    pre { margin: 0; white-space: pre-wrap; }
+    .code { margin-top: 12px; background: #0b1328; border: 1px solid #1e2a4a; border-radius: 12px; padding: 14px; overflow: auto; }
+    .caption { color: var(--muted); font-size: 12px; margin-top: 6px; }
+
+    footer { margin-top: 40px; color: var(--muted); font-size: 12px; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo">
+        <div class="logo-badge">CI</div>
+        <div>CI/CD Starter</div>
+      </div>
+      <div class="badges">
+        <span class="badge">Build: <strong style="color:var(--good)">passing</strong></span>
+        <span class="badge">Tests: <strong style="color:var(--good)">124✔</strong></span>
+        <span class="badge">Deploy: <strong style="color:var(--warn)">staging</strong></span>
+      </div>
+    </header>
+
+    <section class="hero">
+      <h1>Continuous Integration & Delivery — made simple</h1>
+      <p class="lead">
+        Commit small. Test early. Ship safely. This tiny page shows a minimal CI/CD pipeline and a drop-in YAML you can adapt.
+      </p>
+      <div class="cta">
+        <a class="btn primary" href="#pipeline">View Pipeline</a>
+        <a class="btn" href="#yaml">Copy YAML</a>
+        <a class="btn" href="#why">Why CI/CD?</a>
+      </div>
+    </section>
+
+    <section id="why">
+      <h2>Why CI/CD?</h2>
+      <div class="cards">
+        <div class="card">
+          <h3>✅ Fewer regressions</h3>
+          <p>Automated tests run on every change to catch bugs before they reach users.</p>
+        </div>
+        <div class="card">
+          <h3>⚡ Faster releases</h3>
+          <p>Small, frequent deployments lower risk and speed up feedback loops.</p>
+        </div>
+        <div class="card">
+          <h3>🔁 Repeatable</h3>
+          <p>Same steps, same results. Pipelines keep delivery consistent across teams.</p>
+        </div>
+        <div class="card">
+          <h3>🛡️ Safe rollouts</h3>
+          <p>Stage, prod, approvals, and rollbacks are policy—not improvisation.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="pipeline" class="pipeline">
+      <h2 style="margin-top:0;">Minimal Pipeline</h2>
+      <div class="steps">
+        <div class="step">
+          <div class="title">1) Build</div>
+          <div class="desc">Install deps, compile app, cache artifacts</div>
+        </div>
+        <div class="step">
+          <div class="title">2) Test</div>
+          <div class="desc">Unit + lint + security checks</div>
+        </div>
+        <div class="step">
+          <div class="title">3) Package</div>
+          <div class="desc">Create image or bundle, push to registry</div>
+        </div>
+        <div class="step">
+          <div class="title">4) Deploy</div>
+          <div class="desc">Apply to staging/prod with approvals</div>
+        </div>
+      </div>
+      <div class="caption">Tip: keep stages fast; fail early, and surface logs clearly.</div>
+    </section>
+
+    <section id="yaml">
+      <h2>Copy-paste YAML (GitHub Actions example)</h2>
+      <div class="code">
+<pre><code># .github/workflows/ci.yml
+name: CI
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: "npm"
+
+      - name: Install
+        run: npm ci
+
+      - name: Lint & Test
+        run: |
+          npm run lint
+          npm test -- --ci --reporters=default --coverage
+
+      - name: Build
+        run: npm run build
+        env:
+          NODE_ENV: production
+
+  package-deploy:
+    needs: build-test
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Docker login
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build & Push Image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: ghcr.io/&lt;org&gt;/&lt;app&gt;:${{ github.sha }}
+
+      - name: Deploy to Staging
+        run: |
+          echo "kubectl set image deploy/app app=ghcr.io/&lt;org&gt;/&lt;app&gt;:${GITHUB_SHA}"
+          # kubectl apply -f k8s/   # uncomment for real use
+        env:
+          KUBECONFIG: ${{ secrets.KUBECONFIG }}
+</code></pre>
+      </div>
+      <div class="caption">Replace &lt;org&gt;/&lt;app&gt; and wire real deploy credentials/secrets.</div>
+    </section>
+
+    <footer>
+      <div>© <span id="y"></span> CI/CD Starter</div>
+      <div>Made with ❤️ and small, frequent commits.</div>
+    </footer>
+  </div>
+
+  <script>
+    document.getElementById("y").textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>

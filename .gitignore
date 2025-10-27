@@ -1,0 +1,23 @@
+# GitLab CI/CD
+*.log
+tmp/
+temp/
+
+# Secrets and credentials
+.env
+*.pem
+*.key
+id_rsa*
+known_hosts
+
+# IDE files
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+

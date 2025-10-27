@@ -1,0 +1,26 @@
+image: alpine:3.20
+
+deploy-test:
+  stage: deploy
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+  before_script:
+    # 1. Install SSH
+    - apk add --no-cache openssh-client
+
+    # 2. Create SSH directory
+    - mkdir -p ~/.ssh
+
+    # 3. Write private key from variable
+    - echo "$SSH_PRIVATE_KEY_B64" | base64 -d > ~/.ssh/id_rsa
+    - chmod 600 ~/.ssh/id_rsa
+
+    # 4. Add host fingerprint to known_hosts automatically
+    - ssh-keyscan -p "$SSH_PORT" "$SSH_HOST" > ~/.ssh/known_hosts
+    - chmod 644 ~/.ssh/known_hosts
+  script:
+    # 5. Connect and create test file
+    - ssh -i ~/.ssh/id_rsa -p "$SSH_PORT" -o StrictHostKeyChecking=yes "$SSH_USER@$SSH_HOST" '
+        set -e;
+        touch /tmp/deployed.txt;
+        ls -l /tmp/deployed.txt
